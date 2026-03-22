@@ -267,23 +267,50 @@ theorem three_clauses_independent
 -- T6: Dropping the third clause collapses the distinction.
 -- --------------------------------------------------------------------------
 
-/-- **T6**: Dropping the projectibility clause collapses the HPC/SPC
-    distinction. If "HPC" is defined as just profile + mechanisms (no
-    projectibility), then every SPC trivially qualifies. This proves the
-    projectibility clause is *load-bearing*. -/
-theorem dropping_projectibility_collapses_distinction
-    (s : SPC_Kind) :
-    ∃ s' : SPC_Kind, s'.cluster = s.cluster ∧ s'.mechanisms = s.mechanisms :=
-  ⟨s, rfl, rfl⟩
+/-- An HPC kind *without* the projectibility requirement. This is what you
+    get if you define "HPC kind" as just profile + mechanisms. It has the
+    same type parameters as `HPCKind` (including Entity, Purpose, and the
+    epistemic predicates), but no projectibility proof is required. -/
+structure HPCKindWithoutProjectibility
+    (Entity Property Mechanism Purpose : Type)
+    (mechanism_active : Mechanism → Prop)
+    (disturbed tends_to_restore : Property → Property → Prop)
+    (observable : Entity → Property → Prop)
+    (relevant : Set Property → Purpose → Prop)
+    (predicted_by_membership : Entity → Set Property → Prop) where
+  cluster : PropertyCluster Property
+  mechanisms : Set (HomeostaticMechanism Mechanism Property mechanism_active disturbed tends_to_restore)
+  purposes : Set Purpose
+  mechanism_coverage : ∀ m ∈ mechanisms, m.target_properties ⊆ cluster.properties
 
-/-- **T6** (stronger): Without projectibility, the map from HPC to SPC is
-    surjective—every SPC would be an "HPC". -/
-theorem spc_is_hpc_without_projectibility (s : SPC_Kind) :
-    ∃ (c : PropertyCluster Property)
-      (ms : Set HM)
-      (_ : ∀ m ∈ ms, m.target_properties ⊆ c.properties),
-      c = s.cluster ∧ ms = s.mechanisms :=
-  ⟨s.cluster, s.mechanisms, s.mechanism_coverage, rfl, rfl⟩
+local notation "HPC_Kind_NP" => HPCKindWithoutProjectibility Entity Property Mechanism Purpose
+    mechanism_active disturbed tends_to_restore observable relevant predicted_by_membership
+
+/-- **T6a**: Every HPC kind is an HPC-without-projectibility
+    (by forgetting the projectibility proof). -/
+def hpc_to_hpc_np (h : HPC_Kind) : HPC_Kind_NP where
+  cluster := h.cluster
+  mechanisms := h.mechanisms
+  purposes := h.purposes
+  mechanism_coverage := h.mechanism_coverage
+
+/-- **T6b**: Every SPC kind gives rise to an HPC-without-projectibility
+    (for any choice of purposes). This is the collapse: without the
+    projectibility clause, the SPC/HPC distinction vanishes. -/
+def spc_to_hpc_np (s : SPC_Kind) (purposes : Set Purpose) : HPC_Kind_NP where
+  cluster := s.cluster
+  mechanisms := s.mechanisms
+  purposes := purposes
+  mechanism_coverage := s.mechanism_coverage
+
+/-- **T6b** (propositional): Every SPC kind determines an
+    HPC-without-projectibility with the same cluster and mechanisms.
+    Combined with T1b (SPC does not imply HPC), this shows projectibility
+    is the *exact* barrier between HPC and SPC. -/
+theorem dropping_projectibility_collapses_distinction
+    (s : SPC_Kind) (purposes : Set Purpose) :
+    ∃ h : HPC_Kind_NP, h.cluster = s.cluster ∧ h.mechanisms = s.mechanisms :=
+  ⟨spc_to_hpc_np s purposes, rfl, rfl⟩
 
 end Theorems
 
