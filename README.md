@@ -15,7 +15,7 @@ Four formalizations, 29 theorems, zero `sorry`s. Verified with Lean 4.28.0 and M
 
 ### HPC Theory Core
 
-Formalizes the three-clause slogan: "A category is a profile, stabilised by mechanisms, projectible for a purpose." Key result: **T6** proves the projectibility clause is load-bearing (dropping it collapses the HPC/SPC distinction).
+Formalizes a repaired Boyd/Slater split: Boyd-style HPC kinds are mechanism-backed and projectible; Slater-style SPC kinds are stability-backed and projectible, with no mechanism field. Key results: an explicit bridge theorem from HPC to SPC under a stability bridge, a concrete separation theorem showing SPC does not imply HPC, and concrete witnesses for field-relative projectibility.
 
 ### Labels to Stabilisers
 
